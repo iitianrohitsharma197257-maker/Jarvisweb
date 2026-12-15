@@ -3,241 +3,669 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jarvis: download for Android</title>
-<meta name="description" content="Jarvis, an Android voice assistant that understands Hindi and Hinglish. Download the APK and install it in a few minutes.">
+<meta name="theme-color" content="#060910">
+<meta name="color-scheme" content="dark">
+<title>Jarvis — Android voice assistant</title>
+<meta name="description" content="Jarvis, ek Android voice assistant jo Hindi aur Hinglish samajhta hai. APK download karo, kuch minute mein install karo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#EDF0F3; --panel:#FFFFFF; --ink:#13213A; --muted:#4C5A70; --line:#C9D1DC;
-  --red:#B3261E; --red-ink:#FFFFFF; --gold:#B98E1B; --glow:#33B5D6;
-  --display:"Rajdhani","Arial Narrow","Segoe UI",sans-serif;
-  --body:"Mukta","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#0F1726; --panel:#17233A; --ink:#E8EDF5; --muted:#A5B2C6; --line:#2A3A57; --red:#E0463C; --red-ink:#1A0B0A; --gold:#E2B84A; --glow:#5CD0EE; color-scheme: dark; }
+  --bg:#060910;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(255,255,255,.16);
+  --ink:#EAF0F8;
+  --muted:#8B9AB1;
+  --accent:#4FD1E8;
+  --accent-soft:rgba(79,209,232,.14);
+  --red:#E0463C;
+  --red-2:#B9302A;
+  --gold:#E2B84A;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Mukta","Segoe UI",Roboto,system-ui,sans-serif;
+  --radius:20px;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--body);
-  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
+body{
+  margin:0;color:var(--ink);font:400 1.0625rem/1.65 var(--body);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:
+    radial-gradient(1100px 560px at 82% -8%, rgba(79,209,232,.13), transparent 62%),
+    radial-gradient(900px 520px at 8% 6%, rgba(224,70,60,.09), transparent 62%),
+    var(--bg);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:74rem;margin:0 auto;padding:0 1.25rem}
+img,svg{display:block}
 
-/* hero */
-.hero{display:grid;gap:1.5rem;padding:2.5rem 0 2rem;align-items:center}
-@media (min-width:52rem){.hero{grid-template-columns:1.1fr .9fr;padding:4.5rem 0 3.5rem;gap:3rem}}
-h1{font:700 clamp(3.4rem,13vw,6.5rem)/.9 var(--display);margin:0 0 1rem;letter-spacing:.01em}
-.lead{font-size:1.2rem;max-width:30rem;margin:0 0 1.5rem;color:var(--muted)}
-.dl{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.15rem;background:var(--red);color:var(--red-ink);
-  text-decoration:none;padding:.9rem 1.6rem;border-radius:999px;font:700 1.35rem/1.2 var(--display);letter-spacing:.02em;
-  min-height:3.25rem;transition:transform .15s ease}
-.dl small{font:400 .9rem/1.3 var(--body);opacity:.92;letter-spacing:0}
+/* ================= nav ================= */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:60;
+  display:flex;align-items:center;gap:1rem;
+  padding:.85rem 1.25rem;
+  transition:background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(6,9,16,.72);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom-color:var(--line);
+}
+.nav-in{width:100%;max-width:74rem;margin:0 auto;display:flex;align-items:center;gap:1rem}
+.logo{
+  display:flex;align-items:center;gap:.6rem;text-decoration:none;
+  font:700 1.15rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
+}
+.logo-dot{
+  width:.62rem;height:.62rem;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft), 0 0 18px 2px rgba(79,209,232,.7);
+  animation:blink 3.4s ease-in-out infinite;
+}
+@keyframes blink{50%{opacity:.45}}
+.nav-links{display:none;gap:1.6rem;margin-left:auto}
+.nav-links a{
+  text-decoration:none;color:var(--muted);font-size:.95rem;font-weight:500;
+  transition:color .18s ease;
+}
+.nav-links a:hover{color:var(--ink)}
+@media (min-width:52rem){.nav-links{display:flex}}
+.nav .dl{margin-left:auto}
+@media (min-width:52rem){.nav .dl{margin-left:0}}
+
+/* ================= buttons ================= */
+.dl{
+  display:inline-flex;align-items:center;gap:.7rem;
+  background:linear-gradient(180deg,var(--red),var(--red-2));
+  color:#fff;text-decoration:none;border:none;cursor:pointer;
+  padding:.8rem 1.4rem;border-radius:999px;
+  font:600 1.15rem/1.1 var(--display);letter-spacing:.01em;
+  box-shadow:0 8px 26px -8px rgba(224,70,60,.75), inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.dl:hover{transform:translateY(-2px);box-shadow:0 14px 32px -10px rgba(224,70,60,.85);filter:brightness(1.06)}
 .dl:active{transform:scale(.97)}
-.facts{margin:1.25rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;color:var(--muted);font-size:.95rem}
-.facts li{padding-left:1.1rem;position:relative}
-.facts li:before{content:"";position:absolute;left:0;top:.62em;width:.5rem;height:.5rem;border-radius:50%;background:var(--glow)}
+.dl-ic{width:1.25rem;height:1.25rem;flex:none}
+.dl-txt{display:flex;flex-direction:column;gap:.08rem;align-items:flex-start}
+.dl small{font:500 .78rem/1.2 var(--body);opacity:.9;letter-spacing:0}
+.nav .dl{padding:.55rem 1.05rem;font-size:1rem}
+.nav .dl small{display:none}
 
-/* the one memorable thing: the arc reactor */
-.reactor{width:min(78vw,22rem);justify-self:center;display:block}
-.reactor .spin{transform-origin:150px 150px;animation:turn 60s linear infinite}
-.reactor .core{animation:breathe 4.5s ease-in-out infinite;transform-origin:150px 150px}
+.ghost{
+  display:inline-flex;align-items:center;gap:.5rem;
+  text-decoration:none;color:var(--ink);font-weight:600;font-size:.98rem;
+  padding:.8rem 1.2rem;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--panel);transition:border-color .18s ease, background .18s ease;
+}
+.ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+
+/* ================= hero ================= */
+.hero{
+  position:relative;display:grid;gap:2rem;align-items:center;
+  padding:7.5rem 0 3.5rem;
+}
+@media (min-width:58rem){
+  .hero{grid-template-columns:1.08fr .92fr;gap:3.5rem;padding:9rem 0 5rem}
+}
+.badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.35rem .8rem .35rem .55rem;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);
+  font-size:.82rem;color:var(--muted);margin:0 0 1.4rem;
+}
+.badge i{
+  width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 10px 2px rgba(79,209,232,.8);
+}
+h1{
+  font:700 clamp(3.6rem,15vw,7.5rem)/.86 var(--display);
+  margin:0 0 1.1rem;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#FFFFFF 30%,#7FE6FA 115%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{font-size:1.2rem;max-width:32rem;margin:0 0 1.9rem;color:var(--muted)}
+.lead b{color:var(--ink);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem}
+
+.stats{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.5rem;
+  margin:2.6rem 0 0;padding:1.35rem 0 0;border-top:1px solid var(--line);
+  list-style:none;max-width:32rem;
+}
+@media (min-width:30rem){.stats{grid-template-columns:repeat(4,auto);justify-content:start;gap:1.75rem}}
+.stats div{min-width:0}
+.stats b{display:block;font:700 1.45rem/1 var(--display);color:var(--ink)}
+.stats span{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+
+/* reactor */
+.reactor-wrap{position:relative;justify-self:center;width:min(78vw,23rem)}
+.reactor-wrap::before{
+  content:"";position:absolute;inset:8%;
+  background:radial-gradient(circle, rgba(79,209,232,.35), transparent 68%);
+  filter:blur(38px);z-index:-1;
+}
+.reactor{width:100%;height:auto}
+.spin-slow{transform-origin:160px 160px;animation:turn 40s linear infinite}
+.spin-rev{transform-origin:160px 160px;animation:turn 70s linear infinite reverse}
+.pulse{transform-origin:160px 160px;animation:pulse 4.2s ease-in-out infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
-@keyframes breathe{50%{opacity:.72}}
-@media (prefers-reduced-motion:reduce){.reactor .spin,.reactor .core{animation:none}}
+@keyframes pulse{50%{opacity:.62;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){
+  .spin-slow,.spin-rev,.pulse,.logo-dot{animation:none}
+  html{scroll-behavior:auto}
+}
 
-/* sections */
-section{padding:2.25rem 0;border-top:1px solid var(--line)}
-h2{font:700 clamp(1.8rem,5vw,2.5rem)/1.1 var(--display);margin:0 0 1.25rem}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:1rem;counter-reset:s}
-@media (min-width:52rem){.steps{grid-template-columns:repeat(2,1fr);gap:1.25rem 2rem}}
-.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem 1rem 3.6rem;position:relative}
-.steps li:before{content:counter(s);position:absolute;left:1rem;top:.85rem;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;
-  font:700 1.15rem/1 var(--display);background:var(--ink);color:var(--paper)}
-.steps b{display:block;font:700 1.2rem/1.25 var(--display);margin-bottom:.15rem}
-.steps span{color:var(--muted)}
-.two{display:grid;gap:1.25rem}
-@media (min-width:52rem){.two{grid-template-columns:1fr 1fr;gap:2.5rem}}
-.two h3{font:700 1.35rem/1.2 var(--display);margin:0 0 .4rem}
-.two p{margin:0;color:var(--muted)}
-.warn{border-left:4px solid var(--gold);padding:.25rem 0 .25rem 1rem;margin:1.25rem 0 0}
-.hash{margin-top:1.25rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
-.hash code{display:block;font:.8rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;margin:.35rem 0 .6rem}
-button{font:600 .95rem var(--body);color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:999px;padding:.45rem 1rem;min-height:2.5rem;cursor:pointer}
-button:active{transform:scale(.97)}
+/* ================= sections ================= */
+section{padding:4rem 0;position:relative}
+.sec-head{max-width:44rem;margin:0 0 2.2rem}
+.kicker{
+  margin:0 0 .7rem;font:600 .8rem/1 var(--display);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
+}
+h2{
+  font:700 clamp(1.9rem,5vw,2.9rem)/1.05 var(--display);
+  margin:0 0 .8rem;letter-spacing:-.015em;
+}
+.sec-head p{margin:0;color:var(--muted)}
 
-.note{color:var(--muted);max-width:44rem;margin:0 0 1rem}
-.groups{border-top:1px solid var(--line)}
+/* ================= bento ================= */
+.bento{display:grid;gap:1rem;grid-template-columns:1fr}
+@media (min-width:38rem){.bento{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:62rem){.bento{grid-template-columns:repeat(3,1fr)}}
+.card{
+  position:relative;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.5rem;
+  transition:transform .22s ease, border-color .22s ease, background .22s ease;
+}
+.card:hover{
+  transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2);
+}
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(420px 180px at 100% 0%, rgba(79,209,232,.12), transparent 70%);
+  opacity:0;transition:opacity .25s ease;
+}
+.card:hover::after{opacity:1}
+@media (min-width:38rem){.card.wide{grid-column:span 2}}
+.card-ic{
+  width:2.6rem;height:2.6rem;border-radius:12px;display:grid;place-items:center;
+  background:var(--accent-soft);border:1px solid rgba(79,209,232,.28);
+  margin-bottom:1rem;
+}
+.card-ic svg{width:1.3rem;height:1.3rem;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font:700 1.2rem/1.25 var(--display);margin:0 0 .4rem}
+.card p{margin:0;color:var(--muted);font-size:.96rem}
+.card.wide h3{font-size:1.45rem}
+
+/* ================= full feature list ================= */
+.groups{margin-top:2.5rem;border-top:1px solid var(--line)}
 .grp{border-bottom:1px solid var(--line)}
-.grp summary{list-style:none;display:flex;justify-content:flex-start;align-items:center;gap:1rem;cursor:pointer;padding:1rem .25rem;min-height:3.25rem;font:700 1.45rem/1.2 var(--display)}
+.grp summary{
+  list-style:none;display:flex;align-items:center;gap:.9rem;cursor:pointer;
+  padding:1.05rem .2rem;min-height:3.6rem;
+  font:600 1.28rem/1.2 var(--display);
+  transition:color .18s ease;
+}
 .grp summary::-webkit-details-marker{display:none}
-.grp summary em{font:600 .95rem var(--body);font-style:normal;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:.05rem .65rem;white-space:nowrap}
-.grp summary:after{content:"+";font:700 1.6rem/1 var(--display);margin-left:auto}
-.grp[open] summary:after{content:"\2212"}
-.grp dl{margin:0;padding:0 .25rem 1.25rem;display:grid;gap:.9rem 2.5rem}
-@media (min-width:52rem){.grp dl{grid-template-columns:1fr 1fr}}
-.grp dt{font:700 1.15rem/1.25 var(--display)}
-.grp dd{margin:.1rem 0 0;color:var(--muted)}
+.grp summary:hover{color:var(--accent)}
+.grp summary em{
+  font:500 .82rem var(--body);font-style:normal;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:.05rem .6rem;white-space:nowrap;
+}
+.grp summary:after{
+  content:"";width:.55rem;height:.55rem;flex:none;margin-left:auto;
+  border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg) translateY(-2px);transition:transform .22s ease;
+}
+.grp[open] summary:after{transform:rotate(-135deg) translateY(2px)}
+.grp dl{
+  margin:0;padding:0 .2rem 1.5rem;display:grid;gap:.95rem 2.5rem;
+}
+@media (min-width:54rem){.grp dl{grid-template-columns:1fr 1fr}}
+.grp dt{font:600 1.05rem/1.3 var(--display);color:var(--ink)}
+.grp dd{margin:.12rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.55}
 .grp dl>div{break-inside:avoid}
-footer{padding:2rem 0 3rem;color:var(--muted);font-size:.95rem;border-top:1px solid var(--line)}
+
+/* ================= steps ================= */
+.steps{
+  list-style:none;margin:0;padding:0;display:grid;gap:1rem;counter-reset:s;
+}
+@media (min-width:50rem){.steps{grid-template-columns:repeat(4,1fr);gap:1.1rem}}
+.steps li{
+  counter-increment:s;position:relative;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:1.4rem 1.25rem 1.35rem;
+  transition:border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.steps li:hover{border-color:var(--line-2);background:var(--panel-2);transform:translateY(-2px)}
+.steps li:before{
+  content:counter(s,decimal-leading-zero);
+  display:block;font:700 1.6rem/1 var(--display);
+  color:var(--accent);margin-bottom:.7rem;letter-spacing:.02em;
+}
+.steps b{display:block;font:600 1.1rem/1.25 var(--display);margin-bottom:.3rem}
+.steps span{color:var(--muted);font-size:.92rem;line-height:1.55}
+.tip{
+  margin:1.75rem 0 0;padding:1rem 1.15rem;border-radius:14px;
+  background:var(--accent-soft);border:1px solid rgba(79,209,232,.22);
+  color:var(--ink);font-size:.95rem;max-width:52rem;
+}
+.tip b{color:var(--accent);font-weight:600}
+
+/* ================= faq ================= */
+.faq{display:grid;gap:.7rem;max-width:56rem}
+.faq details{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  transition:border-color .2s ease, background .2s ease;
+}
+.faq details[open]{border-color:var(--line-2);background:var(--panel-2)}
+.faq summary{
+  cursor:pointer;padding:1.05rem 1.2rem;list-style:none;
+  display:flex;align-items:center;gap:1rem;
+  font:600 1.08rem/1.3 var(--display);
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"+";margin-left:auto;font:500 1.5rem/1 var(--display);color:var(--muted);
+  transition:transform .2s ease;
+}
+.faq details[open] summary::after{transform:rotate(45deg);color:var(--accent)}
+.faq p{margin:0;padding:0 1.2rem 1.2rem;color:var(--muted);font-size:.95rem}
+
+/* ================= final cta ================= */
+.final{
+  margin:2rem 0 0;border-radius:28px;padding:3.5rem 1.5rem;
+  text-align:center;position:relative;overflow:hidden;
+  background:
+    radial-gradient(600px 300px at 50% 0%, rgba(79,209,232,.18), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  border:1px solid var(--line);
+}
+.final h2{margin:0 0 .8rem}
+.final p{margin:0 auto 1.8rem;color:var(--muted);max-width:34rem}
+.final .dl{font-size:1.25rem;padding:.95rem 1.7rem}
+
+/* ================= reveal ================= */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.22,.61,.36,1), transform .65s cubic-bezier(.22,.61,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ================= sticky bar ================= */
+.cta-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:55;
+  display:flex;justify-content:center;
+  padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));
+  transform:translateY(130%);transition:transform .3s cubic-bezier(.22,.61,.36,1);
+  pointer-events:none;
+}
+.cta-bar.show{transform:none;pointer-events:auto}
+.cta-in{
+  display:flex;align-items:center;gap:1rem;width:100%;max-width:30rem;
+  background:rgba(11,18,32,.86);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid var(--line-2);border-radius:999px;
+  padding:.5rem .55rem .5rem 1.15rem;
+  box-shadow:0 18px 48px -14px rgba(0,0,0,.75);
+}
+.cta-in b{font:600 1rem/1.1 var(--display);display:block}
+.cta-in span{font-size:.78rem;color:var(--muted)}
+.cta-in .dl{margin-left:auto;padding:.6rem 1.15rem;font-size:1rem;box-shadow:none}
+.cta-in .dl small{display:none}
+
+/* ================= footer ================= */
+footer{
+  padding:2.5rem 0 7rem;margin-top:2rem;
+  border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;
+}
+.foot-in{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.foot-in a{color:var(--muted);text-decoration:none;transition:color .18s ease}
+.foot-in a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="wrap">
 
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top"><span class="logo-dot"></span>Jarvis</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">Sawaal</a>
+    </div>
+    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+      <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      <span class="dl-txt">Download</span>
+    </a>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+<!-- ================= HERO ================= -->
 <header class="hero">
-  <div>
+  <div class="reveal">
+    <p class="badge"><i></i>Android voice assistant · Hindi &amp; Hinglish</p>
     <h1>Jarvis</h1>
-    <p class="lead">Aapka apna Android assistant. Hindi ya Hinglish mein bolo, phone ke kaam wo khud kar dega.</p>
-    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">Download Jarvis (APK)
-      <small>133 MB, Android 8.0 ya naya</small></a>
-    <p style="margin:.9rem 0 0"><a href="#features">Sab features dekho</a></p>
-    <ul class="facts">
-      <li>64-bit phone chahiye</li>
-      <li>Pehle se install ho to upar se update hota hai</li>
+    <p class="lead">Bolo — phone ke kaam wo khud kar dega. <b>Hindi, Hinglish ya English</b>, jis bhasha mein bologe usi mein jawab.</p>
+
+    <div class="cta-row">
+      <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+        <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+        <span class="dl-txt">Download APK<small>133 MB · Android 8.0 ya naya</small></span>
+      </a>
+      <a class="ghost" href="#features">Features dekho</a>
+    </div>
+
+    <ul class="stats">
+      <div><b>133 MB</b><span>APK size</span></div>
+      <div><b>8.0+</b><span>Android</span></div>
+      <div><b>64-bit</b><span>Phone</span></div>
+      <div><b>3</b><span>Languages</span></div>
     </ul>
   </div>
-  <svg class="reactor" viewBox="0 0 300 300" role="img" aria-label="Glowing ring, the Jarvis emblem">
-    <defs>
-      <radialGradient id="g" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#33B5D6"/><stop offset="1" stop-color="#33B5D6" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <circle cx="150" cy="150" r="140" fill="none" stroke="var(--ink)" stroke-width="3"/>
-    <circle cx="150" cy="150" r="128" fill="none" stroke="var(--line)" stroke-width="10"/>
-    <g class="spin">
-      <circle cx="150" cy="150" r="104" fill="none" stroke="var(--ink)" stroke-width="22" stroke-dasharray="40.8 20" />
-    </g>
-    <circle cx="150" cy="150" r="76" fill="var(--panel)" stroke="var(--gold)" stroke-width="4"/>
-    <circle class="core" cx="150" cy="150" r="58" fill="url(#g)"/>
-    <circle cx="150" cy="150" r="22" fill="#FFFFFF" opacity=".95"/>
-  </svg>
+
+  <div class="reactor-wrap reveal" style="transition-delay:.12s">
+    <svg class="reactor" viewBox="0 0 320 320" role="img" aria-label="Jarvis emblem">
+      <defs>
+        <radialGradient id="core" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset=".42" stop-color="#8FEFFF"/>
+          <stop offset="1" stop-color="#4FD1E8" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="7" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle cx="160" cy="160" r="150" fill="none" stroke="rgba(79,209,232,.22)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14"/>
+      <g class="spin-slow">
+        <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(79,209,232,.55)" stroke-width="14" stroke-dasharray="7 27" stroke-linecap="round"/>
+      </g>
+      <g class="spin-rev">
+        <circle cx="160" cy="160" r="106" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.6" stroke-dasharray="2 11"/>
+      </g>
+      <circle cx="160" cy="160" r="82" fill="rgba(255,255,255,.025)" stroke="rgba(226,184,74,.5)" stroke-width="1.5"/>
+      <circle class="pulse" cx="160" cy="160" r="56" fill="url(#core)" filter="url(#glow)"/>
+      <circle cx="160" cy="160" r="18" fill="#FFFFFF" opacity=".95"/>
+    </svg>
+  </div>
 </header>
 
-
+<!-- ================= FEATURES ================= -->
 <section id="features">
-  <h2>Jarvis kya kya karta hai</h2>
-  <p class="note">Zyadatar features ko aapki apni AI key chahiye. Kuch shuru mein band hote hain, Settings mein on karne padte hain. Har permission sirf tab do jab wo feature chahiye.</p>
-  <p><button type="button" id="all">Sab kholo</button></p>
-  <div class="groups">
-  <details class="grp" open><summary><span>Baat karo</span><em>6</em></summary><dl>
-    <div><dt>Hey Jarvis</dt><dd>Bolke jagao. Screen band ho tab bhi sunta rehta hai.</dd></div>
-    <div><dt>Hindi, Hinglish, English</dt><dd>Jis bhasha mein bologe wahi samjhega aur usi mein jawab dega.</dd></div>
-    <div><dt>Jawab bolke sunata hai</dt><dd>Har reply awaaz mein aata hai. Chaho to sirf likha hua, chat ke upar speaker button se.</dd></div>
-    <div><dt>Beech mein toko</dt><dd>Wo bol raha ho tab aap bolo, wo ruk jata hai.</dd></div>
-    <div><dt>Live baat-cheet</dt><dd>Gemini Live se real-time baat. Gemini key chahiye. Na chale to apne aap normal voice pe aa jata hai.</dd></div>
-    <div><dt>Likhte-likhte bolna</dt><dd>Pehle sentence se hi bolna shuru kar sakta hai. Ye shuru mein band hota hai, Settings mein on karna padta hai.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Phone ka kaam</span><em>10</em></summary><dl>
-    <div><dt>Apps ke andar kaam</dt><dd>Buttons dekhke apps kholta hai, steps chalata hai, lamba kaam background mein poora karta hai.</dd></div>
-    <div><dt>Ek line mein kai kaam</dt><dd>"4 baje yaad dilao, Sarah ko late hoon bhejo, 600 ka 25% nikalo": teeno kaam saath chalte hain, jawab ek chhota sa.</dd></div>
-    <div><dt>Seedhe commands</dt><dd>Call, SMS ka draft, files, simple Hinglish commands se. Inke liye internet nahi chahiye.</dd></div>
-    <div><dt>Floating button</dt><dd>Tap karo, ya pakad ke swipe: right = baat, left = Jarvis kholo, up = subtitles.</dd></div>
-    <div><dt>Hawa mein haath hilao</dt><dd>1 wave = agla gana, 2 = screenshot, 3 = pichla gana, 1 se 3 second roko = play / pause.</dd></div>
-    <div><dt>Chhupke kaam (background mode)</dt><dd>Dusre app ke kaam hidden screen pe chalte hain, aap phone chalate raho. Shizuku chahiye. Ek kaam ke liye "chhupke ..." bol sakte ho.</dd></div>
-    <div><dt>Reminders aur check-in</dt><dd>Subah aur shaam ka chhota note, aur zaroorat ho tabhi halka yaad dilana.</dd></div>
-    <div><dt>Code helper</dt><dd>"ek calculator website banao": files ban jaati hain aur zip hoti hain. Zip share karne se pehle wo poochta hai.</dd></div>
-    <div><dt>Skills</dt><dd>SKILL.md file se naya kaam sikhao. Install se pehle poora text dikhta hai, aur skill sirf wahi tools use kar sakti hai jo usne likhe.</dd></div>
-    <div><dt>Telegram se door se control</dt><dd>Sirf aapki apni chat id ka jawab deta hai. Bhejna, call jaise sawal usi chat mein wapas poochhe jaate hain.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Dekhna aur samajhna</span><em>6</em></summary><dl>
-    <div><dt>Screen dekhna</dt><dd>Jab aap kaho tabhi screen ka text ya picture aapke AI ko jata hai. Banking aur login screen kabhi nahi.</dd></div>
-    <div><dt>Poor screen pe picture view</dt><dd>Games ya bina labels wale apps mein text kam ho to screenshot bhi dekh leta hai.</dd></div>
-    <div><dt>Screenshot se notes</dt><dd>Naya screenshot phone pe hi padhke note ban jata hai. Date mile to "yaad dilao" ka time bhi nikalta hai. Shuru mein band. Payment screenshot default mein chhod deta hai.</dd></div>
-    <div><dt>Form filler</dt><dd>Form khol ke bolo "ye form bhar do". Naam, e-mail, phone, address, PIN code jaise box aapki saved profile se bharta hai. Password, OTP, card, bank, Aadhaar, PAN kabhi nahi bharta, Submit kabhi nahi dabata. Shuru mein band.</dd></div>
-    <div><dt>YouTube helper</dt><dd>Video ka summary, "ye scam hai ya sahi", ya video pe sawal. Channel pe nazar rakho to har naye video ka summary notification mein. Shuru mein band.</dd></div>
-    <div><dt>Subtitles aur dubbing</dt><dd>Kisi bhi app ki awaaz ke live subtitles, ya Jarvis ki awaaz mein dubbing. Video file ko bhi dub kar sakta hai.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Yaad, research, dimaag</span><em>6</em></summary><dl>
-    <div><dt>Memory</dt><dd>Baat-cheet ke baad zaroori aur lambe time ke facts (zyada se zyada 2) khud save karta hai. Aap dekh aur badal sakte ho.</dd></div>
-    <div><dt>Sources ke saath research</dt><dd>News aur research ke sawal par sourced jawab.</dd></div>
-    <div><dt>Apne notes aur files mein search</dt><dd>Aapke notes searchable hain. "Answer with my AI" band karo to search sirf phone pe hota hai, kuch bahar nahi jata.</dd></div>
-    <div><dt>Apni AI key, apna model</dt><dd>Settings &gt; API keys mein apni key daalo (jaise Gemini). Fast mode sasta aur tez, Smart mode zyada samajhdar, Quick steps dono mila deta hai.</dd></div>
-    <div><dt>Offline brain</dt><dd>Simple commands phone pe hi samajh leta hai. Band karo to sab cloud AI ko jata hai.</dd></div>
-    <div><dt>Lambi baat yaad rakhta hai</dt><dd>Bade AI model ke saath pichli baat-cheet zyada yaad rakhta hai aur lamba jawab de sakta hai.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Safety</span><em>5</em></summary><dl>
-    <div><dt>SOS</dt><dd>Button, "bachao" / "save me", power button 3 baar, ya safe timer. Aapke chune logon ko message aur call, 112 / 100, aapke naam aur location ke saath, aur camera aur awaaz record. Safety mein scam calls ka bhi dhyan.</dd></div>
-    <div><dt>Risky kaam pehle poochta hai</dt><dd>Bhejna, call, payment, delete, login, install: hamesha poochta hai. Ye band nahi hota.</dd></div>
-    <div><dt>Allow ki jagah chehra ya awaaz</dt><dd>Download, install, bhejna jaise kaam phone ke face / fingerprint scan ya aapki awaaz se approve hote hain. Payment aur delete hamesha Allow button pe.</dd></div>
-    <div><dt>Action log</dt><dd>Jarvis ne kya kiya aur aapne kya allow kiya, sab likha jata hai.</dd></div>
-    <div><dt>Trusted ya Trial mode</dt><dd>Trusted mein Jarvis khud kaam karta hai, sirf reset aur payment aapke haath mein. Banking, UPI, password apps band rehte hain. Trial mein security pehle jaisi.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Padhai aur game</span><em>3</em></summary><dl>
-    <div><dt>Study mode</dt><dd>Pomodoro ya timer. Chalte waqt reels, shorts, games band karta hai (YouTube lecture theek hai). Beech mein chhodna mushkil: 5 baar "main haar gaya".</dd></div>
-    <div><dt>Gaming mode</dt><dd>Game chuno, Play dabao. Memory saaf karta hai, dusre apps ka internet band, sirf game, aapka music app aur Jarvis online. Kisi bhi music app ke gane chala sakta hai.</dd></div>
-    <div><dt>Code Black</dt><dd>"code black" bolo, prank lock screen aa jati hai. Nikalne ke rasta aapke haath mein.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Characters aur look</span><em>3</em></summary><dl>
-    <div><dt>3D character</dt><dd>Aapka 3D character dusre apps ke upar tairta hai. Tap karo to chhota chat box.</dd></div>
-    <div><dt>Har character ki apni awaaz</dt><dd>Har ek ka apna naam, bolne ka tareeka aur talking animation.</dd></div>
-    <div><dt>Rang aur theme</dt><dd>16 colour themes, aur apne rang chunne ka option. Landscape aur tablet pe poori screen.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Mentors aur kitaabein</span><em>3</em></summary><dl>
-    <div><dt>Pustak Guru</dt><dd>"Gita 2.47 padho", "Article 21 padho", "John 3:16 padho": wahi hissa bolke sunata hai aur chat mein poora text aur reference dikhata hai. "padho aur samjhao" bolo to ek example aur ek chhote sawal ke saath samjhata bhi hai.</dd></div>
-    <div><dt>Personal mentors</dt><dd>Shree Krishna (Gita, Ramcharitmanas), Jesus (Bible), Buddha, Islamic Mode (Quran), Indian Judiciary (Constitution). Jawab ke saath kitaab ka asli reference. Kitaab mein na mile to guess nahi karta.</dd></div>
-    <div><dt>Kitaabein app mein</dt><dd>Gita, Constitution of India, Bible (CSB), Quran (English), Dhammapada. Apni .txt kitaab bhi add kar sakte ho.</dd></div>
-  </dl></details>
-  <details class="grp"><summary><span>Account aur data</span><em>3</em></summary><dl>
-    <div><dt>Apna account</dt><dd>E-mail aur password. Account hatana ho to My account &gt; Delete my account.</dd></div>
-    <div><dt>Feedback</dt><dd>My account &gt; Send feedback. Settings &gt; "Copy all errors" se log nikal sakte ho.</dd></div>
-    <div><dt>Memory aur backup</dt><dd>Settings mein. Aapki chats aur memory owner ko nahi dikhti.</dd></div>
-  </dl></details>
+  <div class="sec-head reveal">
+    <p class="kicker">Features</p>
+    <h2>Ek assistant, poora control</h2>
+    <p>Zyadatar features ke liye apni AI key chahiye. Kuch features Settings se on karne padte hain — har permission sirf tab do jab wo feature chahiye.</p>
+  </div>
+
+  <div class="bento">
+    <article class="card wide reveal">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></div>
+      <h3>Bolo, ho jayega</h3>
+      <p>Hindi, Hinglish ya English — jis bhasha mein bologe usi mein samjhega aur jawab dega. "Hey Jarvis" bolke jagao, screen band ho tab bhi sunta rehta hai. Wo bol raha ho to beech mein toko, wo ruk jata hai.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></div>
+      <h3>Apps ke andar kaam</h3>
+      <p>Buttons dekhke apps kholta hai, steps chalata hai, lamba kaam background mein poora karta hai.</p>
+    </article>
+
+    <article class="card reveal" style="transition-delay:.06s">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+      <h3>Ek line mein kai kaam</h3>
+      <p>"4 baje yaad dilao, Sarah ko late hoon bhejo, 600 ka 25% nikalo" — teeno saath, jawab ek chhota sa.</p>
+    </article>
+
+    <article class="card reveal" style="transition-delay:.12s">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></div>
+      <h3>Screen samajhta hai</h3>
+      <p>Jab aap kaho tabhi screen ka text ya picture AI ko jata hai. Banking aur login screen kabhi nahi.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 4-1 5-2 6h16c-1-1-2-2-2-6a6 6 0 0 0-6-6Z"/><path d="M10 21h4"/></svg></div>
+      <h3>Yaad rakhta hai</h3>
+      <p>Baat-cheet ke baad zaroori facts khud save karta hai. Aapke notes searchable hain — sab kuch phone pe.</p>
+    </article>
+
+    <article class="card reveal" style="transition-delay:.06s">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.4 6.1L5 19.7V21h3v-2h2v-2h2l1.6-1.6A4 4 0 0 0 15 7Z"/></svg></div>
+      <h3>Apni AI key</h3>
+      <p>Settings &gt; API keys mein free Gemini key daalo. Key sirf aapke phone mein rehti hai, kabhi bhi badal sakte ho.</p>
+    </article>
+
+    <article class="card reveal" style="transition-delay:.12s">
+      <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <h3>Safety pehle</h3>
+      <p>Bhejna, call, payment, delete — hamesha pehle poochta hai. Ye band nahi hota. SOS aur action log bhi hai.</p>
+    </article>
+  </div>
+
+  <p style="margin:2.2rem 0 0"><button type="button" class="ghost" id="all" data-o="0">Sab features dekho</button></p>
+
+  <div class="groups reveal">
+    <details class="grp"><summary><span>Baat karo</span><em>6</em></summary><dl>
+      <div><dt>Hey Jarvis</dt><dd>Bolke jagao. Screen band ho tab bhi sunta rehta hai.</dd></div>
+      <div><dt>Hindi, Hinglish, English</dt><dd>Jis bhasha mein bologe wahi samjhega aur usi mein jawab dega.</dd></div>
+      <div><dt>Jawab bolke sunata hai</dt><dd>Har reply awaaz mein aata hai. Chaho to sirf likha hua, chat ke upar speaker button se.</dd></div>
+      <div><dt>Beech mein toko</dt><dd>Wo bol raha ho tab aap bolo, wo ruk jata hai.</dd></div>
+      <div><dt>Live baat-cheet</dt><dd>Gemini Live se real-time baat. Gemini key chahiye. Na chale to apne aap normal voice pe aa jata hai.</dd></div>
+      <div><dt>Likhte-likhte bolna</dt><dd>Pehle sentence se hi bolna shuru kar sakta hai. Settings se on karna padta hai.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Phone ka kaam</span><em>10</em></summary><dl>
+      <div><dt>Apps ke andar kaam</dt><dd>Buttons dekhke apps kholta hai, steps chalata hai, lamba kaam background mein poora karta hai.</dd></div>
+      <div><dt>Ek line mein kai kaam</dt><dd>"4 baje yaad dilao, Sarah ko late hoon bhejo, 600 ka 25% nikalo": teeno kaam saath chalte hain.</dd></div>
+      <div><dt>Seedhe commands</dt><dd>Call, SMS ka draft, files, simple Hinglish commands se. Inke liye internet nahi chahiye.</dd></div>
+      <div><dt>Floating button</dt><dd>Tap karo, ya pakad ke swipe: right = baat, left = Jarvis kholo, up = subtitles.</dd></div>
+      <div><dt>Hawa mein haath hilao</dt><dd>1 wave = agla gana, 2 = screenshot, 3 = pichla gana, 1 se 3 second roko = play / pause.</dd></div>
+      <div><dt>Chhupke kaam (background mode)</dt><dd>Dusre app ke kaam hidden screen pe chalte hain, aap phone chalate raho. Shizuku chahiye.</dd></div>
+      <div><dt>Reminders aur check-in</dt><dd>Subah aur shaam ka chhota note, aur zaroorat ho tabhi halka yaad dilana.</dd></div>
+      <div><dt>Code helper</dt><dd>"ek calculator website banao": files ban jaati hain aur zip hoti hain. Zip share karne se pehle wo poochta hai.</dd></div>
+      <div><dt>Skills</dt><dd>SKILL.md file se naya kaam sikhao. Install se pehle poora text dikhta hai, aur skill sirf wahi tools use kar sakti hai jo usne likhe.</dd></div>
+      <div><dt>Telegram se door se control</dt><dd>Sirf aapki apni chat id ka jawab deta hai. Bhejna, call jaise sawal usi chat mein wapas poochhe jaate hain.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Dekhna aur samajhna</span><em>6</em></summary><dl>
+      <div><dt>Screen dekhna</dt><dd>Jab aap kaho tabhi screen ka text ya picture aapke AI ko jata hai. Banking aur login screen kabhi nahi.</dd></div>
+      <div><dt>Poor screen pe picture view</dt><dd>Games ya bina labels wale apps mein text kam ho to screenshot bhi dekh leta hai.</dd></div>
+      <div><dt>Screenshot se notes</dt><dd>Naya screenshot phone pe hi padhke note ban jata hai. Date mile to "yaad dilao" ka time bhi nikalta hai.</dd></div>
+      <div><dt>Form filler</dt><dd>Form khol ke bolo "ye form bhar do". Naam, e-mail, phone, address, PIN code aapki saved profile se bharta hai. Password, OTP, card, bank, Aadhaar, PAN kabhi nahi bharta, Submit kabhi nahi dabata.</dd></div>
+      <div><dt>YouTube helper</dt><dd>Video ka summary, "ye scam hai ya sahi", ya video pe sawal. Channel pe nazar rakho to har naye video ka summary notification mein.</dd></div>
+      <div><dt>Subtitles aur dubbing</dt><dd>Kisi bhi app ki awaaz ke live subtitles, ya Jarvis ki awaaz mein dubbing. Video file ko bhi dub kar sakta hai.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Yaad, research, dimaag</span><em>6</em></summary><dl>
+      <div><dt>Memory</dt><dd>Baat-cheet ke baad zaroori aur lambe time ke facts (zyada se zyada 2) khud save karta hai. Aap dekh aur badal sakte ho.</dd></div>
+      <div><dt>Sources ke saath research</dt><dd>News aur research ke sawal par sourced jawab.</dd></div>
+      <div><dt>Apne notes aur files mein search</dt><dd>Aapke notes searchable hain. "Answer with my AI" band karo to search sirf phone pe hota hai.</dd></div>
+      <div><dt>Apni AI key, apna model</dt><dd>Settings &gt; API keys mein apni key daalo (jaise Gemini). Fast mode sasta aur tez, Smart mode zyada samajhdar.</dd></div>
+      <div><dt>Offline brain</dt><dd>Simple commands phone pe hi samajh leta hai. Band karo to sab cloud AI ko jata hai.</dd></div>
+      <div><dt>Lambi baat yaad rakhta hai</dt><dd>Bade AI model ke saath pichli baat-cheet zyada yaad rakhta hai aur lamba jawab de sakta hai.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Safety</span><em>5</em></summary><dl>
+      <div><dt>SOS</dt><dd>Button, "bachao" / "save me", power button 3 baar, ya safe timer. Aapke chune logon ko message aur call, 112 / 100, aapke naam aur location ke saath.</dd></div>
+      <div><dt>Risky kaam pehle poochta hai</dt><dd>Bhejna, call, payment, delete, login, install: hamesha poochta hai. Ye band nahi hota.</dd></div>
+      <div><dt>Allow ki jagah chehra ya awaaz</dt><dd>Download, install, bhejna jaise kaam phone ke face / fingerprint scan ya aapki awaaz se approve hote hain. Payment aur delete hamesha Allow button pe.</dd></div>
+      <div><dt>Action log</dt><dd>Jarvis ne kya kiya aur aapne kya allow kiya, sab likha jata hai.</dd></div>
+      <div><dt>Trusted ya Trial mode</dt><dd>Trusted mein Jarvis khud kaam karta hai, sirf reset aur payment aapke haath mein. Banking, UPI, password apps band rehte hain.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Padhai aur game</span><em>3</em></summary><dl>
+      <div><dt>Study mode</dt><dd>Pomodoro ya timer. Chalte waqt reels, shorts, games band karta hai (YouTube lecture theek hai).</dd></div>
+      <div><dt>Gaming mode</dt><dd>Game chuno, Play dabao. Memory saaf karta hai, dusre apps ka internet band, sirf game, aapka music app aur Jarvis online.</dd></div>
+      <div><dt>Code Black</dt><dd>"code black" bolo, prank lock screen aa jati hai. Nikalne ke rasta aapke haath mein.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Characters aur look</span><em>3</em></summary><dl>
+      <div><dt>3D character</dt><dd>Aapka 3D character dusre apps ke upar tairta hai. Tap karo to chhota chat box.</dd></div>
+      <div><dt>Har character ki apni awaaz</dt><dd>Har ek ka apna naam, bolne ka tareeka aur talking animation.</dd></div>
+      <div><dt>Rang aur theme</dt><dd>16 colour themes, aur apne rang chunne ka option. Landscape aur tablet pe poori screen.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Mentors aur kitaabein</span><em>3</em></summary><dl>
+      <div><dt>Pustak Guru</dt><dd>"Gita 2.47 padho", "Article 21 padho", "John 3:16 padho": wahi hissa bolke sunata hai aur chat mein poora text aur reference dikhata hai.</dd></div>
+      <div><dt>Personal mentors</dt><dd>Shree Krishna (Gita, Ramcharitmanas), Jesus (Bible), Buddha, Islamic Mode (Quran), Indian Judiciary (Constitution). Jawab ke saath kitaab ka asli reference.</dd></div>
+      <div><dt>Kitaabein app mein</dt><dd>Gita, Constitution of India, Bible (CSB), Quran (English), Dhammapada. Apni .txt kitaab bhi add kar sakte ho.</dd></div>
+    </dl></details>
+
+    <details class="grp"><summary><span>Account aur data</span><em>3</em></summary><dl>
+      <div><dt>Apna account</dt><dd>E-mail aur password. Account hatana ho to My account &gt; Delete my account.</dd></div>
+      <div><dt>Feedback</dt><dd>My account &gt; Send feedback. Settings &gt; "Copy all errors" se log nikal sakte ho.</dd></div>
+      <div><dt>Memory aur backup</dt><dd>Settings mein. Aapki chats aur memory owner ko nahi dikhti.</dd></div>
+    </dl></details>
   </div>
 </section>
 
+<!-- ================= INSTALL ================= -->
 <section id="install">
-  <h2>Install kaise karein</h2>
-  <ol class="steps">
-    <li><b>APK download karo</b><span>Upar wala button dabao. File badi hai (133 MB), WiFi pe download karna better hai. Drive "virus scan nahi ho saka" likhe to ghabrao mat, <b>Download anyway</b> dabao. Button na chale to <a href="https://drive.google.com/file/d/1GqoKdWmVIbnZHRK3MdCIJqgAnSzRDyHG/view" rel="noopener">ye link</a> kholo.</span></li>
-    <li><b>"Install unknown apps" allow karo</b><span>Android poochhe to sirf usi browser ya file manager ko allow karo jisse APK khol rahe ho.</span></li>
-    <li><b>Play Protect pe "Install anyway"</b><span>Wo bolega ki app unknown hai. <i>More details</i> dabao, phir <i>Install anyway</i>. Play Protect band mat karna.</span></li>
-    <li><b>Jarvis kholo, account banao</b><span>E-mail aur 8 ya usse zyada letters ka password. Password bhool jao to <i>Forgot password</i> hai.</span></li>
-    <li><b>Apni AI key daalo</b><span>Settings &gt; API keys mein. Free Gemini key se shuru kar sakte ho. Key sirf aapke phone mein rehti hai.</span></li>
-    <li><b>Permissions sochke do</b><span>Mic, camera, contacts, calls wagairah sirf wahi do jo feature aapko chahiye. Message, call ya share karne se pehle Jarvis har baar aapse poochta hai.</span></li>
+  <div class="sec-head reveal">
+    <p class="kicker">Setup</p>
+    <h2>Char step mein install</h2>
+    <p>Kuch minute ka kaam hai. Bas APK download karo aur phone ki normal process follow karo.</p>
+  </div>
+
+  <ol class="steps reveal">
+    <li><b>APK download karo</b><span>Upar wala button dabao. 133 MB hai, WiFi pe better. File Google Drive se aayegi.</span></li>
+    <li><b>Install karo</b><span>File kholo. Android poochhe to "Install unknown apps" allow karo, phir "Install anyway" dabao.</span></li>
+    <li><b>Account banao</b><span>E-mail aur 8 ya usse zyada letters ka password. Password bhool jao to Forgot password hai.</span></li>
+    <li><b>AI key daalo</b><span>Settings &gt; API keys mein free Gemini key daalo. Key sirf aapke phone mein rehti hai.</span></li>
   </ol>
+
+  <p class="tip reveal"><b>Tip:</b> Naya version aaye to nayi APK purani ke upar install karo — pehle uninstall mat karna, warna chats aur settings chali jayengi.</p>
 </section>
 
-<section>
-  <h2>Update aur aapka data</h2>
-  <div class="two">
-    <div>
-      <h3>Naya version aaye to</h3>
-      <p>Nayi APK purani ke upar install karo. Pehle uninstall <b>mat</b> karna, warna chats aur settings chali jayengi.</p>
-    </div>
-    <div>
-      <h3>Owner ko kya dikhta hai</h3>
-      <p>Aapka e-mail, app version, phone ka model, kitne minute app khula raha, aur jo feedback aap bhejo. Aapki chats, memory, contacts, messages, files, location aur API keys nahi dikhti.</p>
-    </div>
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="sec-head reveal">
+    <p class="kicker">Sawaal</p>
+    <h2>Kuch common sawaal</h2>
   </div>
-  <p class="warn">Account hatana ho to My account &gt; Delete my account. Problem aaye to My account &gt; Send feedback, ya Settings &gt; "Copy all errors" karke text bhej do.</p>
-</section>
 
-<section>
-  <h2>File sahi hai ya nahi</h2>
-  <p>Download ke baad chahe to check kar lo ki file wahi hai jo di gayi thi (SHA-256):</p>
-  <div class="hash">
-    <code id="h">aac64b96a3cc0f210d7bab9dc83096f8e32a92d0d14017030c4290a0c3e363b7</code>
-    <button type="button" id="c">Copy</button>
-    <span id="m" role="status" aria-live="polite" style="margin-left:.6rem;color:var(--muted)"></span>
+  <div class="faq reveal">
+    <details>
+      <summary>Kya Jarvis free hai?</summary>
+      <p>App free hai. Apni AI key chahiye — Gemini ke free tier se shuru kar sakte ho.</p>
+    </details>
+    <details>
+      <summary>Kaunsa phone chahiye?</summary>
+      <p>Android 8.0 ya naya, 64-bit phone. APK 133 MB ka hai.</p>
+    </details>
+    <details>
+      <summary>Mera data kahan jata hai?</summary>
+      <p>Chats aur memory phone pe rehti hai. Jo AI key aap daalte ho, uske saath request AI provider ke paas jati hai.</p>
+    </details>
+    <details>
+      <summary>Update kaise karun?</summary>
+      <p>Nayi APK purani ke upar install karo. Pehle uninstall mat karna, warna chats aur settings chali jayengi.</p>
+    </details>
+    <details>
+      <summary>Permissions kitni chahiye?</summary>
+      <p>Sirf wahi do jo aapko chahiye. Mic, camera, contacts — koi bhi feature band ho to permission bhi band reh sakti hai.</p>
+    </details>
   </div>
 </section>
 
-<footer>Sirf usi se APK lo jo aapko ye link de. Kisi aur site ki "Jarvis.apk" install mat karna.</footer>
+<!-- ================= FINAL CTA ================= -->
+<section>
+  <div class="final reveal">
+    <h2>Ready ho?</h2>
+    <p>Jarvis download karo aur apna Android assistant aaj hi chalu karo.</p>
+    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+      <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      <span class="dl-txt">Download Jarvis APK<small>133 MB · Android 8.0+</small></span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-in">
+    <a class="logo" href="#top"><span class="logo-dot"></span>Jarvis</a>
+    <span>Sirf usi link se APK lo jo aapko bheja gaya hai.</span>
+  </div>
+</footer>
+
 </div>
+
+<!-- ================= STICKY BAR ================= -->
+<div class="cta-bar" id="ctaBar" aria-hidden="true">
+  <div class="cta-in">
+    <div>
+      <b>Jarvis APK</b>
+      <span>133 MB · Android 8.0+</span>
+    </div>
+    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+      <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      <span class="dl-txt">Download</span>
+    </a>
+  </div>
+</div>
+
 <script>
 (function(){
-  var all=document.getElementById('all'),gs=document.querySelectorAll('.grp');
-  if(all){all.addEventListener('click',function(){var open=all.getAttribute('data-o')!=='1';gs.forEach(function(d){d.open=open});all.setAttribute('data-o',open?'1':'0');all.textContent=open?'Sab band karo':'Sab kholo'})}
-  var b=document.getElementById('c'),m=document.getElementById('m'),t=document.getElementById('h').textContent;
-  b.addEventListener('click',function(){
-    function ok(){m.textContent='Copy ho gaya'}
-    function no(){m.textContent='Copy nahi hua, text ko dabake select karo'}
-    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,no)}else{no()} }catch(e){no()}
-  });
+  /* nav scroll state */
+  var nav = document.getElementById('nav');
+  var onScroll = function(){ nav.classList.toggle('scrolled', window.scrollY > 16); };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* reveal on scroll */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = [].slice.call(document.querySelectorAll('.reveal'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.12, rootMargin:'0px 0px -50px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  }
+
+  /* expand / collapse all features */
+  var all = document.getElementById('all');
+  var groups = [].slice.call(document.querySelectorAll('.grp'));
+  if (all) {
+    all.addEventListener('click', function(){
+      var open = all.getAttribute('data-o') !== '1';
+      groups.forEach(function(d){ d.open = open; });
+      all.setAttribute('data-o', open ? '1' : '0');
+      all.textContent = open ? 'Sab band karo' : 'Sab features dekho';
+    });
+  }
+
+  /* sticky download bar */
+  var bar = document.getElementById('ctaBar');
+  var hero = document.querySelector('.hero');
+  if (bar && hero) {
+    var ticking = false;
+    var update = function(){
+      var r = hero.getBoundingClientRect();
+      var show = r.bottom < 0;
+      bar.classList.toggle('show', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      ticking = false;
+    };
+    window.addEventListener('scroll', function(){
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, {passive:true});
+    update();
+  }
 })();
 </script>
 </body>
