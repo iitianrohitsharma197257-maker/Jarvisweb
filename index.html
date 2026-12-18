@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060910">
 <meta name="color-scheme" content="dark">
 <title>Jarvis — Android voice assistant</title>
-<meta name="description" content="Jarvis, ek Android voice assistant jo Hindi aur Hinglish samajhta hai. APK download karo, kuch minute mein install karo.">
+<meta name="description" content="Jarvis, ek Android voice assistant jo Hindi aur Hinglish samajhta hai. 64-bit aur 32-bit APK download karo, kuch minute mein install karo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -98,6 +98,19 @@ img,svg{display:block}
 .nav .dl{padding:.55rem 1.05rem;font-size:1rem}
 .nav .dl small{display:none}
 
+/* 32-bit variant */
+.dl-alt{
+  background:linear-gradient(180deg, rgba(79,209,232,.20), rgba(79,209,232,.08));
+  color:var(--ink);
+  border:1px solid rgba(79,209,232,.45);
+  box-shadow:0 8px 24px -14px rgba(79,209,232,.9), inset 0 1px 0 rgba(255,255,255,.09);
+}
+.dl-alt:hover{filter:brightness(1.12);box-shadow:0 14px 30px -14px rgba(79,209,232,.95)}
+
+/* download stack (64 above, 32 below) */
+.dl-stack{display:grid;gap:.65rem;justify-items:start}
+.dl-stack.center{justify-items:center}
+
 .ghost{
   display:inline-flex;align-items:center;gap:.5rem;
   text-decoration:none;color:var(--ink);font-weight:600;font-size:.98rem;
@@ -132,7 +145,7 @@ h1{
 }
 .lead{font-size:1.2rem;max-width:32rem;margin:0 0 1.9rem;color:var(--muted)}
 .lead b{color:var(--ink);font-weight:600}
-.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1rem}
 
 .stats{
   display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.5rem;
@@ -144,14 +157,24 @@ h1{
 .stats b{display:block;font:700 1.45rem/1 var(--display);color:var(--ink)}
 .stats span{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
 
-/* reactor */
-.reactor-wrap{position:relative;justify-self:center;width:min(78vw,23rem)}
-.reactor-wrap::before{
-  content:"";position:absolute;inset:8%;
-  background:radial-gradient(circle, rgba(79,209,232,.35), transparent 68%);
-  filter:blur(38px);z-index:-1;
+/* ================= 3D reactor ================= */
+.reactor-wrap{
+  position:relative;justify-self:center;
+  width:min(78vw,23rem);aspect-ratio:1/1;
+  touch-action:pan-y;
 }
-.reactor{width:100%;height:auto}
+.reactor-wrap::before{
+  content:"";position:absolute;inset:6%;border-radius:50%;
+  background:radial-gradient(circle, rgba(79,209,232,.38), transparent 66%);
+  filter:blur(42px);z-index:-1;pointer-events:none;
+}
+.reactor-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:none;cursor:grab;
+}
+.reactor-wrap.has3d .reactor-canvas{display:block}
+.reactor-wrap.has3d .reactor{display:none}
+.reactor{position:absolute;inset:0;width:100%;height:100%}
 .spin-slow{transform-origin:160px 160px;animation:turn 40s linear infinite}
 .spin-rev{transform-origin:160px 160px;animation:turn 70s linear infinite reverse}
 .pulse{transform-origin:160px 160px;animation:pulse 4.2s ease-in-out infinite}
@@ -183,10 +206,11 @@ h2{
   position:relative;overflow:hidden;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:1.5rem;
-  transition:transform .22s ease, border-color .22s ease, background .22s ease;
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+  transition:transform .16s cubic-bezier(.22,.61,.36,1), border-color .22s ease, background .22s ease, opacity .55s ease;
 }
 .card:hover{
-  transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2);
+  --ty:-4px;border-color:var(--line-2);background:var(--panel-2);
 }
 .card::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -291,12 +315,25 @@ h2{
 }
 .final h2{margin:0 0 .8rem}
 .final p{margin:0 auto 1.8rem;color:var(--muted);max-width:34rem}
-.final .dl{font-size:1.25rem;padding:.95rem 1.7rem}
+.final .dl{font-size:1.2rem;padding:.9rem 1.6rem}
 
 /* ================= reveal ================= */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.22,.61,.36,1), transform .65s cubic-bezier(.22,.61,.36,1)}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* card overrides (tilt + fade) */
+.card.reveal{
+  opacity:0;
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+  transition:opacity .55s ease, transform .16s cubic-bezier(.22,.61,.36,1), border-color .22s ease, background .22s ease;
+}
+.card.reveal.in{
+  opacity:1;
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal,.card.reveal{opacity:1;transform:none;transition:none}
+}
 
 /* ================= sticky bar ================= */
 .cta-bar{
@@ -308,7 +345,7 @@ h2{
 }
 .cta-bar.show{transform:none;pointer-events:auto}
 .cta-in{
-  display:flex;align-items:center;gap:1rem;width:100%;max-width:30rem;
+  display:flex;align-items:center;gap:1rem;width:100%;max-width:32rem;
   background:rgba(11,18,32,.86);
   backdrop-filter:blur(18px) saturate(150%);
   -webkit-backdrop-filter:blur(18px) saturate(150%);
@@ -318,6 +355,12 @@ h2{
 }
 .cta-in b{font:600 1rem/1.1 var(--display);display:block}
 .cta-in span{font-size:.78rem;color:var(--muted)}
+.cta-in .mini{
+  display:inline-block;margin-top:.15rem;font-size:.74rem;
+  color:var(--accent);text-decoration:none;
+  border-bottom:1px dashed rgba(79,209,232,.55);
+}
+.cta-in .mini:hover{color:#fff;border-bottom-color:#fff}
 .cta-in .dl{margin-left:auto;padding:.6rem 1.15rem;font-size:1rem;box-shadow:none}
 .cta-in .dl small{display:none}
 
@@ -342,7 +385,7 @@ footer{
       <a href="#install">Install</a>
       <a href="#faq">Sawaal</a>
     </div>
-    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" target="_blank" rel="noopener">
       <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
       <span class="dl-txt">Download</span>
     </a>
@@ -354,28 +397,35 @@ footer{
 <!-- ================= HERO ================= -->
 <header class="hero">
   <div class="reveal">
-    <p class="badge"><i></i>Android voice assistant · Hindi &amp; Hinglish</p>
+    <p class="badge"><i></i>Android voice assistant · Hindi &amp; Hinglish · 3D</p>
     <h1>Jarvis</h1>
     <p class="lead">Bolo — phone ke kaam wo khud kar dega. <b>Hindi, Hinglish ya English</b>, jis bhasha mein bologe usi mein jawab.</p>
 
     <div class="cta-row">
-      <a class="dl" href="https://drive.google.com/file/d/1G0J8m-c5Ns9ix0XBpcDwiwTX2alb4lmO/view?usp=drivesdk" rel="noopener">
-        <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
-        <span class="dl-txt">Download APK<small>133 MB · Android 8.0 ya naya</small></span>
-      </a>
+      <div class="dl-stack">
+        <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" target="_blank" rel="noopener">
+          <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          <span class="dl-txt">Download APK — 64-bit<small>133 MB · Android 8.0 ya naya</small></span>
+        </a>
+        <a class="dl dl-alt" href="https://drive.google.com/file/d/1I4fur-5nlOZBBqgZ4ndGPlykynInijDe/view?usp=drivesdk" target="_blank" rel="noopener">
+          <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          <span class="dl-txt">Download APK — 32-bit<small>ARMv7 · Android 8.0 ya naya</small></span>
+        </a>
+      </div>
       <a class="ghost" href="#features">Features dekho</a>
     </div>
 
     <ul class="stats">
       <div><b>133 MB</b><span>APK size</span></div>
       <div><b>8.0+</b><span>Android</span></div>
-      <div><b>64-bit</b><span>Phone</span></div>
+      <div><b>64 + 32</b><span>bit builds</span></div>
       <div><b>3</b><span>Languages</span></div>
     </ul>
   </div>
 
-  <div class="reactor-wrap reveal" style="transition-delay:.12s">
-    <svg class="reactor" viewBox="0 0 320 320" role="img" aria-label="Jarvis emblem">
+  <div class="reactor-wrap reveal" id="reactorWrap" style="transition-delay:.12s">
+    <canvas class="reactor-canvas" id="reactor3d" aria-hidden="true"></canvas>
+    <svg class="reactor" id="reactorFallback" viewBox="0 0 320 320" role="img" aria-label="Jarvis emblem">
       <defs>
         <radialGradient id="core" cx="50%" cy="50%" r="50%">
           <stop offset="0" stop-color="#FFFFFF"/>
@@ -423,13 +473,13 @@ footer{
       <p>Buttons dekhke apps kholta hai, steps chalata hai, lamba kaam background mein poora karta hai.</p>
     </article>
 
-    <article class="card reveal" style="transition-delay:.06s">
+    <article class="card reveal">
       <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
       <h3>Ek line mein kai kaam</h3>
       <p>"4 baje yaad dilao, Sarah ko late hoon bhejo, 600 ka 25% nikalo" — teeno saath, jawab ek chhota sa.</p>
     </article>
 
-    <article class="card reveal" style="transition-delay:.12s">
+    <article class="card reveal">
       <div class="card-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></div>
       <h3>Screen samajhta hai</h3>
       <p>Jab aap kaho tabhi screen ka text ya picture AI ko jata hai. Banking aur login screen kabhi nahi.</p>
@@ -441,13 +491,13 @@ footer{
       <p>Baat-cheet ke baad zaroori facts khud save karta hai. Aapke notes searchable hain — sab kuch phone pe.</p>
     </article>
 
-    <article class="card reveal" style="transition-delay:.06s">
+    <article class="card reveal">
       <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.4 6.1L5 19.7V21h3v-2h2v-2h2l1.6-1.6A4 4 0 0 0 15 7Z"/></svg></div>
       <h3>Apni AI key</h3>
       <p>Settings &gt; API keys mein free Gemini key daalo. Key sirf aapke phone mein rehti hai, kabhi bhi badal sakte ho.</p>
     </article>
 
-    <article class="card reveal" style="transition-delay:.12s">
+    <article class="card reveal">
       <div class="card-ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
       <h3>Safety pehle</h3>
       <p>Bhejna, call, payment, delete — hamesha pehle poochta hai. Ye band nahi hota. SOS aur action log bhi hai.</p>
@@ -540,7 +590,7 @@ footer{
   </div>
 
   <ol class="steps reveal">
-    <li><b>APK download karo</b><span>Upar wala button dabao. 133 MB hai, WiFi pe better. File Google Drive se aayegi.</span></li>
+    <li><b>APK download karo</b><span>Apne phone ke hisaab se 64-bit ya 32-bit button dabao. 64-bit wale zyadatar phones ke liye hai; purane ya sasta phone ho to 32-bit lo. WiFi pe better.</span></li>
     <li><b>Install karo</b><span>File kholo. Android poochhe to "Install unknown apps" allow karo, phir "Install anyway" dabao.</span></li>
     <li><b>Account banao</b><span>E-mail aur 8 ya usse zyada letters ka password. Password bhool jao to Forgot password hai.</span></li>
     <li><b>AI key daalo</b><span>Settings &gt; API keys mein free Gemini key daalo. Key sirf aapke phone mein rehti hai.</span></li>
@@ -563,7 +613,7 @@ footer{
     </details>
     <details>
       <summary>Kaunsa phone chahiye?</summary>
-      <p>Android 8.0 ya naya, 64-bit phone. APK 133 MB ka hai.</p>
+      <p>Android 8.0 ya naya. Do build hain — <b>64-bit</b> (ARM64, zyadatar naye phones) aur <b>32-bit</b> (ARMv7, purane ya budget phones). Confusion ho to 64-bit try karo; install na ho to 32-bit lo.</p>
     </details>
     <details>
       <summary>Mera data kahan jata hai?</summary>
@@ -584,11 +634,17 @@ footer{
 <section>
   <div class="final reveal">
     <h2>Ready ho?</h2>
-    <p>Jarvis download karo aur apna Android assistant aaj hi chalu karo.</p>
-    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
-      <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
-      <span class="dl-txt">Download Jarvis APK<small>133 MB · Android 8.0+</small></span>
-    </a>
+    <p>Jarvis download karo aur apna Android assistant aaj hi chalu karo. 64-bit ya 32-bit — jo aapke phone ko chahiye.</p>
+    <div class="dl-stack center">
+      <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" target="_blank" rel="noopener">
+        <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+        <span class="dl-txt">Download Jarvis APK — 64-bit<small>133 MB · Android 8.0+</small></span>
+      </a>
+      <a class="dl dl-alt" href="https://drive.google.com/file/d/1I4fur-5nlOZBBqgZ4ndGPlykynInijDe/view?usp=drivesdk" target="_blank" rel="noopener">
+        <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+        <span class="dl-txt">Download Jarvis APK — 32-bit<small>ARMv7 · Android 8.0+</small></span>
+      </a>
+    </div>
   </div>
 </section>
 
@@ -606,25 +662,28 @@ footer{
   <div class="cta-in">
     <div>
       <b>Jarvis APK</b>
-      <span>133 MB · Android 8.0+</span>
+      <span>133 MB · 64-bit</span>
+      <a class="mini" href="https://drive.google.com/file/d/1I4fur-5nlOZBBqgZ4ndGPlykynInijDe/view?usp=drivesdk" target="_blank" rel="noopener">32-bit build lo</a>
     </div>
-    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" rel="noopener">
+    <a class="dl" href="https://drive.google.com/file/d/18B14CttY9P22NM83hV0Zoy4W9BosH6Ko/view?usp=drivesdk" target="_blank" rel="noopener">
       <svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
       <span class="dl-txt">Download</span>
     </a>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (function(){
-  /* nav scroll state */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- nav scroll state ---------------- */
   var nav = document.getElementById('nav');
   var onScroll = function(){ nav.classList.toggle('scrolled', window.scrollY > 16); };
   window.addEventListener('scroll', onScroll, {passive:true});
   onScroll();
 
-  /* reveal on scroll */
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------------- reveal on scroll ---------------- */
   var els = [].slice.call(document.querySelectorAll('.reveal'));
   if (reduce || !('IntersectionObserver' in window)) {
     els.forEach(function(el){ el.classList.add('in'); });
@@ -637,7 +696,7 @@ footer{
     els.forEach(function(el){ io.observe(el); });
   }
 
-  /* expand / collapse all features */
+  /* ---------------- expand / collapse all features ---------------- */
   var all = document.getElementById('all');
   var groups = [].slice.call(document.querySelectorAll('.grp'));
   if (all) {
@@ -649,7 +708,7 @@ footer{
     });
   }
 
-  /* sticky download bar */
+  /* ---------------- sticky download bar ---------------- */
   var bar = document.getElementById('ctaBar');
   var hero = document.querySelector('.hero');
   if (bar && hero) {
@@ -666,6 +725,186 @@ footer{
     }, {passive:true});
     update();
   }
+
+  /* ---------------- 3D tilt on cards ---------------- */
+  if (!reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    [].slice.call(document.querySelectorAll('.card')).forEach(function(card){
+      card.addEventListener('pointermove', function(e){
+        var r = card.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width  - 0.5;
+        var ny = (e.clientY - r.top)  / r.height - 0.5;
+        card.style.setProperty('--ry', (nx * 8).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', (-ny * 8).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', function(){
+        card.style.setProperty('--ry', '0deg');
+        card.style.setProperty('--rx', '0deg');
+      });
+    });
+  }
+
+  /* ---------------- 3D Jarvis reactor ---------------- */
+  (function(){
+    var wrap   = document.getElementById('reactorWrap');
+    var canvas = document.getElementById('reactor3d');
+    if (!wrap || !canvas) return;
+    if (typeof THREE === 'undefined') return;   /* SVG fallback rehta hai */
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas, alpha: true, antialias: true,
+        powerPreference: 'high-performance'
+      });
+    } catch (err) { return; }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    var scene  = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.2);
+
+    var tilt = new THREE.Group();   /* pointer parallax */
+    var rig  = new THREE.Group();   /* apni rotation */
+    scene.add(tilt);
+    tilt.add(rig);
+
+    /* lights */
+    scene.add(new THREE.AmbientLight(0x1b3348, 1.6));
+    var l1 = new THREE.PointLight(0x4FD1E8, 4, 40); l1.position.set(5, 4, 6);  scene.add(l1);
+    var l2 = new THREE.PointLight(0xE0463C, 2, 40); l2.position.set(-6,-3, 5); scene.add(l2);
+    var l3 = new THREE.PointLight(0xffffff, 1.4, 40); l3.position.set(0, 0, 6); scene.add(l3);
+
+    /* core */
+    var coreMat = new THREE.MeshStandardMaterial({
+      color: 0xA8F2FF, emissive: 0x4FD1E8, emissiveIntensity: 2.2,
+      roughness: 0.28, metalness: 0.35, flatShading: true
+    });
+    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 1), coreMat);
+    rig.add(core);
+
+    /* wire shell */
+    var shell = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.12, 1),
+      new THREE.MeshBasicMaterial({color:0x4FD1E8, wireframe:true, transparent:true, opacity:0.28})
+    );
+    rig.add(shell);
+
+    /* rings */
+    function makeRing(radius, tube, color, opacity){
+      return new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 10, 160),
+        new THREE.MeshBasicMaterial({color:color, transparent:true, opacity:opacity})
+      );
+    }
+    var ringA = makeRing(1.55, 0.014, 0x4FD1E8, 0.90);
+    ringA.rotation.x = Math.PI * 0.50;
+    var ringB = makeRing(1.95, 0.012, 0x7FE6FA, 0.55);
+    ringB.rotation.x = Math.PI * 0.36;
+    ringB.rotation.y = Math.PI * 0.25;
+    var ringC = makeRing(2.35, 0.010, 0x4FD1E8, 0.30);
+    ringC.rotation.x = Math.PI * 0.62;
+    ringC.rotation.z = Math.PI * 0.20;
+    rig.add(ringA, ringB, ringC);
+
+    /* particles */
+    var N = 600;
+    var arr = new Float32Array(N * 3);
+    for (var i = 0; i < N; i++){
+      var rad = 2.4 + Math.random() * 2.6;
+      var th  = Math.random() * Math.PI * 2;
+      var ph  = Math.acos(2 * Math.random() - 1);
+      arr[i*3]   = rad * Math.sin(ph) * Math.cos(th);
+      arr[i*3+1] = rad * Math.sin(ph) * Math.sin(th);
+      arr[i*3+2] = rad * Math.cos(ph);
+    }
+    var pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    var stars = new THREE.Points(pGeo, new THREE.PointsMaterial({
+      color: 0x7FE6FA, size: 0.035, transparent: true, opacity: 0.75,
+      depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    }));
+    rig.add(stars);
+
+    /* sizing */
+    function size(){
+      var w = wrap.clientWidth  || 320;
+      var h = wrap.clientHeight || 320;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    size();
+    window.addEventListener('resize', size, {passive:true});
+    if (window.ResizeObserver) { new ResizeObserver(size).observe(wrap); }
+
+    /* swap SVG -> canvas */
+    wrap.classList.add('has3d');
+
+    /* pointer parallax */
+    var px = 0, py = 0, tx = 0, ty = 0;
+    window.addEventListener('pointermove', function(e){
+      tx = ((e.clientX / window.innerWidth)  * 2 - 1) * 0.55;
+      ty = ((e.clientY / window.innerHeight) * 2 - 1) * 0.35;
+    }, {passive:true});
+
+    if (reduce) {
+      renderer.render(scene, camera);
+      window.addEventListener('resize', function(){
+        size(); renderer.render(scene, camera);
+      }, {passive:true});
+      return;
+    }
+
+    /* pause jab out of view */
+    var visible = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function(es){
+        visible = es[0].isIntersecting;
+      }, {threshold: 0}).observe(wrap);
+    }
+
+    var clock = new THREE.Clock();
+
+    function frame(){
+      requestAnimationFrame(frame);
+      if (!visible) return;
+
+      var dt = Math.min(clock.getDelta(), 0.05);
+      var t  = clock.elapsedTime;
+
+      px += (tx - px) * Math.min(1, dt * 4);
+      py += (ty - py) * Math.min(1, dt * 4);
+
+      tilt.rotation.y =  px * 0.75;
+      tilt.rotation.x = -py * 0.55;
+
+      rig.rotation.y += dt * 0.22;
+
+      ringA.rotation.z += dt * 0.55;
+      ringB.rotation.z -= dt * 0.35;
+      ringC.rotation.z += dt * 0.22;
+
+      shell.rotation.y += dt * 0.18;
+      shell.rotation.x += dt * 0.10;
+
+      stars.rotation.y -= dt * 0.06;
+      stars.rotation.x += dt * 0.02;
+
+      var pulse = 1 + Math.sin(t * 2.1) * 0.06;
+      core.scale.setScalar(pulse);
+      core.rotation.y += dt * 0.40;
+      core.rotation.x += dt * 0.15;
+      coreMat.emissiveIntensity = 1.9 + Math.sin(t * 2.1) * 0.5;
+
+      l1.intensity = 3.6 + Math.sin(t * 1.6) * 0.8;
+
+      renderer.render(scene, camera);
+    }
+    frame();
+  })();
+
 })();
 </script>
 </body>
